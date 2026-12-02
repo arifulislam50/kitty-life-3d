@@ -4,6 +4,9 @@ name: Build Kitty Life 3D APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   android-apk:
     runs-on: ubuntu-22.04
@@ -56,3 +59,12 @@ jobs:
         with:
           name: KittyLife3D-APK
           path: build/android/KittyLife3D.apk
+
+      - name: Publish APK as a GitHub Release (direct download, no ZIP)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Kitty Life 3D APK (latest)
+          body: "Debug APK built by GitHub Actions. Download KittyLife3D.apk and install it."
+          files: build/android/KittyLife3D.apk
+          prerelease: true
