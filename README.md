@@ -1,80 +1,56 @@
 # Kitty Life 3D
 
-A 3D open-world cat raising game for Android, made with **Godot 4.3** and **GDScript**.
-You get a baby cat, feed it, give it water, let it sleep and play, watch it grow, earn coins and (if you want) sell the adult cat.
+A colourful 3D open-world cat raising game for Android, made with **Godot 4.3** and **GDScript**.
+Raise a baby cat into an adult, keep it fed, watered, rested and happy, earn coins, shop, play mini games and (if you want) sell the adult cat at the Cat Market.
 
-**Current state: Phase 1 of 10 (Project setup and 3D world).** There is no cat yet; Phase 1 gives you the world and a viewer to look around it.
+## How to play
+- **Walk:** drag your finger on the **left** side of the screen (drag far or fast = run). There is no visible joystick.
+- **Camera:** swipe on the **right** side to turn, pinch with two fingers on the right side to zoom.
+- **Interact:** when you stand near something, a big orange button appears bottom-right (or tap the right side of the screen).
+- Top-left: Hunger, Thirst, Energy, Happy bars. Top-right: coins, **Bag**, **Tasks** (daily missions), **Menu** (save / new game).
+- On a computer: WASD or arrow keys (Shift = run), left mouse drag = walk, right mouse drag = camera, wheel = zoom.
 
-## The 10 phases
-1. Project setup and 3D world  **<- you are here**
-2. Cat character and animations
-3. Touch-based movement and camera
-4. Food, water and cat care
-5. Coin and inventory system
-6. Shops and cat market
-7. Mini games and missions
-8. Save system and UI
-9. Optimization and testing (day/night cycle, moving trees)
-10. Android APK build with Codemagic
+## What is in the game
+| Area | Details |
+|---|---|
+| World | 220 x 220 m: cat house + garden, roads, town (Pet Shop, Food Shop, Cat Market), pond with dock, river, forest, playground, rainbow arches, balloons, candy trees, flower meadows |
+| Cat | 3D cat built from shapes, 6 coat colours, animations: idle, walk, run, eat, drink, sleep, play (legs, tail, ears, eyes, head all animate) |
+| Growth | Baby Cat -> Little Kitten -> Teen Cat -> Adult Cat (grows only while hunger and thirst are above 20) |
+| Care | Food bowl, water bowl, bed (sleep), toy box (play), bath |
+| Shops | Food Shop: Basic 20, Fish 40, Chicken 60, Premium 100, Special Fish 150; Water: Normal 10, Fresh 25, Premium 50. Pet Shop: Yarn Ball 40, collars 80 |
+| Cat Market | Sell an Adult Cat; price depends on health, happiness and growth; confirmation screen; you then get a new baby cat |
+| Mini games | Ball Catching (playground), Fishing (pond dock), Treasure Hunting (forest clearing: hot/cold hints, then Dig) |
+| Missions | 3 new daily tasks every day, with coin rewards |
+| Save | Automatic every 20 s, when the app is paused, and from the Menu |
+| Look | Day-night cycle (5 minutes per day), swaying trees and balloons, shadows, 30 fps cap |
 
-## Why Godot (and not Unity)
-- Free with no licence or account needed to build.
-- Small and light: good for low-end Android phones. The project uses the *Compatibility* (OpenGL) renderer, which runs on almost every phone.
-- Project files are plain text, so every file can be read, edited and reviewed.
-- Godot can run headless on a computer, so the game logic can be tested automatically (see "Tests").
+## Build the APK (no computer needed for building)
+1. GitHub > this repository > **Actions** > **Build Kitty Life 3D APK** > **Run workflow**.
+2. When it turns green, open the run and download the artifact **KittyLife3D-APK** (a ZIP with `KittyLife3D.apk`).
+3. Unzip, install on the phone (allow "install unknown apps").
 
-## What Phase 1 contains
-- A 220 x 220 m world, all built from code (no 3D model files, so no licence problems): Cat House with garden and fence, roads, a small town with **Pet Shop**, **Food Shop** and **Cat Market**, a fishing pond with a dock, a river with a bridge, a forest of 110 trees, a playground (swings, slide, seesaw, merry-go-round), street lamps, sun, sky and fog.
-- Animated water (a small shader).
-- Empty marker nodes where later phases will put things (food bowl, water bowl, bed, toy box, bath, shop doors, fishing spot, forest clearing).
-- A **World Viewer**: drag to look around, pinch to zoom, buttons to jump to each area.
-- Invisible walls at the world edge.
+The APK is a *debug* build (signed with a throw-away debug key), fine for testing, not for the Play Store.
+
+## Tests (run on a computer with Godot 4.3)
+```
+godot --headless --path . --import
+godot --headless --path . --script res://scripts/tests/test_phase1.gd   # world: 38 checks
+godot --headless --path . --script res://scripts/tests/test_game.gd     # game: 100 checks
+```
+Screenshots (needs a virtual display): `xvfb-run godot --path . --rendering-driver opengl3 --script res://scripts/tests/screenshot.gd`
+
+## Verified vs. not verified
+- Verified automatically: game rules, shops and prices, market price logic, missions, save/load (including a corrupt file), mini game logic, touch gestures, cat movement/animations, interaction spots, world border, day-night, and software-rendered screenshots of the scenes and UI.
+- **Not verified:** how it feels and performs on a real phone (frame rate on low-end devices, finger gestures on a real touch screen), and Android back-button/pause behaviour. Please test and report.
 
 ## Folder structure
 ```
-project.godot            main project settings (landscape, 30 fps, Compatibility renderer)
-export_presets.cfg       Android export settings (package com.kittylife.game)
-icon.svg                 app icon
-scenes/main.tscn         the starting scene
-scripts/core/game_config.gd     shared numbers and colours
-scripts/world/world_builder.gd  builds the whole world
-scripts/world/prop_factory.gd   makes boxes, houses, trees, signs
-scripts/world/orbit_camera.gd   the look-around camera
-scripts/ui/world_viewer.gd      the Phase 1 test screen (buttons)
-scripts/tests/test_phase1.gd    automatic checks
-shaders/water.gdshader          animated water
-.github/workflows/build-android.yml   builds an APK on GitHub
-assets/ docs/ tools/            empty for now, used by later phases
+scripts/core/      game_config.gd, item_db.gd (items + prices), game_state.gd (all rules + save)
+scripts/cat/       cat_model.gd (3D cat + animations), cat.gd (movement)
+scripts/player/    touch_input.gd (gestures), follow_camera.gd
+scripts/world/     world_builder.gd, prop_factory.gd, world_decor.gd (colour, day-night, swaying)
+scripts/ui/        hud.gd (bars, buttons, pop-up panels)
+scripts/minigames/ ball_game.gd, fishing_game.gd, treasure.gd
+scripts/game/      game.gd (connects everything)
+scripts/tests/     automatic tests and screenshot tool
 ```
-
-## Run it on a computer
-1. Install **Godot 4.3** (godotengine.org, the standard version, not .NET).
-2. Open Godot > Import > choose `project.godot`.
-3. Press **F5** (Play). Drag the mouse to look around, scroll to zoom, click the buttons.
-
-## Build an APK on GitHub (works from a phone)
-1. Zip this folder's content (or use the ZIP you were given) and upload it to your GitHub repository. Keep the folder structure: `.github/workflows/build-android.yml` must stay in that exact place in the repository.
-2. GitHub > **Actions** > **Build Kitty Life 3D APK** > **Run workflow**.
-3. When it turns green, open the run and download the artifact **KittyLife3D-APK**. Unzip it and install `KittyLife3D.apk` on the phone (allow "install unknown apps").
-This builds a **debug** APK. A Play Store release needs your own signing key (Phase 10).
-
-## Tests
-`godot --headless --path . --import` (once) and then
-`godot --headless --path . --script res://scripts/tests/test_phase1.gd`
-Expected last line: `checks: 44   failures: 0`.
-In headless mode Godot prints many lines saying `Parameter "m" is null ... mesh_get_surface_count`. These come from the no-screen renderer and are harmless; look at the PASS/FAIL lines.
-
-## Verification status (read this)
-| Checked | How |
-|---|---|
-| Project loads, all scripts parse, world builds without errors | Run in Godot 4.3 headless: 44 automated checks pass. |
-| Required places exist and are inside the world; collisions exist; every mesh has a material; camera controls respond to simulated drag, zoom and button press | Same 44 checks. |
-| What it LOOKS like | **Not seen.** No screen was available. Colours, sizes and layout are untested by eye. |
-| Water shader rendering | The shader file loads; it was **not rendered**. |
-| Touch feel on a phone, performance on low-end phones | **Not tested.** |
-| Android export and install | **Not tested.** The export preset is read by Godot, but the sandbox has no Android SDK or export templates, so the GitHub workflow has never run. |
-| Trees in the forest have no collision (cat walks through them) | Known limit of Phase 1, on purpose (cheap drawing). |
-| The cat can walk into the river and pond water | Known: water has no swim/block rule yet. |
-
-## Licences
-No third-party assets. All code, shapes, colours and the icon are original to this project. Godot itself is MIT-licensed.

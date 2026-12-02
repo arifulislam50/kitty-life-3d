@@ -18,7 +18,6 @@ window/stretch/aspect="expand"
 window/handheld/orientation=0
 
 [input_devices]
-pointing/emulate_mouse_from_touch=false
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

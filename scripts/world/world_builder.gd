@@ -55,7 +55,7 @@ func _build_lighting() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-50, -30, 0)
-	sun.light_energy = 1.1
+	sun.light_energy = 0.8
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 40.0   # short range keeps shadows cheap
 	add_child(sun)
@@ -71,7 +71,7 @@ func _build_lighting() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.9
+	env.ambient_light_energy = 0.62
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.78, 0.9, 0.96)
 	env.fog_density = 0.004
@@ -207,8 +207,8 @@ func _build_town() -> void:
 	_marker(t, "FoodShopDoor", Vector3(10.5, 0, 42))
 	_marker(t, "CatMarketDoor", Vector3(-9.5, 0, 78))
 
-	var wall_colors := [Color(0.98, 0.93, 0.80), Color(0.8, 0.9, 0.8), Color(0.95, 0.8, 0.7), Color(0.85, 0.85, 0.95)]
-	var roof_colors := [Color(0.82, 0.30, 0.26), Color(0.3, 0.45, 0.7), Color(0.5, 0.35, 0.25)]
+	var wall_colors := [Color(1.0, 0.9, 0.4), Color(0.6, 0.95, 0.75), Color(1.0, 0.7, 0.6), Color(0.7, 0.8, 1.0), Color(0.95, 0.75, 1.0)]
+	var roof_colors := [Color(0.95, 0.25, 0.28), Color(0.2, 0.5, 0.95), Color(0.65, 0.3, 0.85), Color(0.1, 0.7, 0.55)]
 	var slots := [Vector3(15, 0, 60), Vector3(15, 0, 76), Vector3(-15, 0, 60), Vector3(30, 0, 50), Vector3(-30, 0, 50), Vector3(30, 0, 72), Vector3(-30, 0, 72)]
 	var i := 0
 	for s in slots:
@@ -303,7 +303,7 @@ func _build_forest() -> void:
 	leaves.radial_segments = 8
 	leaves.rings = 1
 	var trunks: Array = []
-	var crowns: Array = []
+	var crowns_by_color: Array = [[], [], [], []]
 	var count := 110
 	var placed := 0
 	var tries := 0
@@ -317,10 +317,12 @@ func _build_forest() -> void:
 		var s := _rng.randf_range(0.8, 1.5)
 		var b := Basis().scaled(Vector3(s, s, s))
 		trunks.append(Transform3D(b, local + Vector3(0, 1.5 * s, 0)))
-		crowns.append(Transform3D(b, local + Vector3(0, 5.0 * s, 0)))
+		crowns_by_color[placed % 4].append(Transform3D(b, local + Vector3(0, 5.0 * s, 0)))
 		placed += 1
 	PropFactory.multi(f, "ForestTrunks", trunk, GameConfig.WOOD, trunks)
-	PropFactory.multi(f, "ForestLeaves", leaves, GameConfig.LEAF_DARK, crowns)
+	var crown_colors := [GameConfig.LEAF_DARK, Color(0.45, 0.85, 0.2), Color(0.15, 0.7, 0.6), Color(0.95, 0.5, 0.2)]
+	for ci in 4:
+		PropFactory.multi(f, "ForestLeaves%d" % ci, leaves, crown_colors[ci], crowns_by_color[ci])
 	_marker(f, "ForestClearing", Vector3(0, 0, 0))
 
 

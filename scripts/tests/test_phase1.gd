@@ -40,8 +40,10 @@ func _initialize() -> void:
 	_check(world.get_node("Forest").has_node("ForestClearing"), "forest clearing exists")
 
 	# trees in the forest
-	var leaves: MultiMeshInstance3D = world.get_node("Forest/ForestLeaves")
-	_check(leaves.multimesh.instance_count >= 100, "forest has %d trees" % leaves.multimesh.instance_count)
+	var tree_count := 0
+	for ci in 4:
+		tree_count += (world.get_node("Forest/ForestLeaves%d" % ci) as MultiMeshInstance3D).multimesh.instance_count
+	_check(tree_count >= 100, "forest has %d trees" % tree_count)
 
 	# every zone the viewer can jump to is inside the world
 	var half := GameConfig.WORLD_HALF_SIZE
@@ -68,28 +70,6 @@ func _initialize() -> void:
 	# lights and environment
 	_check(world.has_node("Sun") and world.get_node("Sun") is DirectionalLight3D, "sun exists")
 	_check(world.has_node("WorldEnvironment"), "world environment exists")
-
-	# viewer: camera and zone buttons
-	var viewer: Node = main.get_node("WorldViewer")
-	var cam: OrbitCamera = viewer.camera
-	_check(cam != null and cam.current, "viewer camera is current")
-	_check(viewer.buttons.size() == WorldBuilder.ZONES.size(), "one button per zone")
-	var before_yaw := cam.yaw
-	var drag := InputEventScreenDrag.new()
-	drag.index = 0
-	drag.relative = Vector2(100, 0)
-	drag.position = Vector2(300, 300)
-	cam._unhandled_input(drag)
-	_check(not is_equal_approx(cam.yaw, before_yaw), "dragging turns the camera")
-	var before_d: float = cam._goal_distance
-	cam.zoom_by(10.0)
-	_check(cam._goal_distance > before_d, "zoom out works")
-	cam.zoom_by(-1000.0)
-	_check(is_equal_approx(cam._goal_distance, cam.min_distance), "zoom is limited at the minimum")
-	(viewer.buttons["Town"] as Button).pressed.emit()
-	for i in 120:
-		await process_frame
-	_check(cam.target.distance_to(WorldBuilder.ZONES["Town"] + Vector3(0, 1.5, 0)) < 3.0, "'Town' button moves the camera to the town")
 
 	print("\nchecks: %d   failures: %d" % [_checks, _fails])
 	quit(0 if _fails == 0 else 1)
