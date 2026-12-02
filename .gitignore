@@ -1,0 +1,6 @@
+# Godot cache and build output
+.godot/
+build/
+*.translation
+export_credentials.cfg
+*.keystore

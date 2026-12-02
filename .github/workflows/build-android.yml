@@ -1,0 +1,38 @@
+name: Build Kitty Life 3D APK
+
+# Run it by hand: GitHub > Actions > "Build Kitty Life 3D APK" > Run workflow.
+on:
+  workflow_dispatch:
+
+jobs:
+  android-apk:
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install templates
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
+
+      - name: Create debug keystore
+        run: |
+          mkdir -v -p ~/.local/share/godot/keystores/
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore ~/.local/share/godot/keystores/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+
+      - name: Import project
+        run: godot --headless --verbose --import
+
+      - name: Export debug APK
+        run: |
+          mkdir -v -p build/android
+          godot --headless --verbose --export-debug "Android" build/android/KittyLife3D.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KittyLife3D-APK
+          path: build/android/KittyLife3D.apk
