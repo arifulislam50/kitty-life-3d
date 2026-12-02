@@ -2,8 +2,8 @@
 class_name FollowCamera
 extends Node3D
 
-const MIN_DISTANCE := 3.0
-const MAX_DISTANCE := 16.0
+const MIN_DISTANCE := 1.3
+const MAX_DISTANCE := 60.0
 
 var camera: Camera3D
 var target: Node3D
@@ -18,7 +18,7 @@ func _ready() -> void:
 	camera.name = "Camera"
 	camera.fov = 65.0
 	camera.near = 0.1
-	camera.far = 260.0
+	camera.far = 500.0
 	add_child(camera)
 	camera.current = true
 	_apply()
@@ -26,11 +26,11 @@ func _ready() -> void:
 
 func rotate_by(dx: float, dy: float) -> void:
 	yaw -= dx
-	pitch = clampf(pitch - dy, -1.25, -0.08)
+	pitch = clampf(pitch - dy, -1.5, 0.15)
 
 
 func zoom_by(amount: float) -> void:
-	distance = clampf(distance + amount, MIN_DISTANCE, MAX_DISTANCE)
+	distance = clampf(distance * exp(amount * 0.12), MIN_DISTANCE, MAX_DISTANCE)
 
 
 func _process(delta: float) -> void:

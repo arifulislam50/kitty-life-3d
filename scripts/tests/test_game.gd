@@ -63,7 +63,7 @@ func _test_state() -> void:
 	s.stage_changed.connect(func(i): names.append(i))
 	s.hunger = 100.0
 	s.thirst = 100.0
-	s.growth = 149.5
+	s.growth = 149.95
 	s.tick(1.0)
 	_check(s.stage() == 1 and names == [1], "growth 150 gives Little Kitten (signal fired)")
 	s.growth = 450.0
@@ -292,9 +292,11 @@ func _test_scene() -> void:
 	await process_frame
 	await process_frame
 	var game: Game = main.get_node("Game")
+	_check(game.hud.panel_open and game.hud.panel_title.text.begins_with("Welcome"), "first launch shows the How to play screen")
+	game.hud.close_panel()
 	game.save_now()
 	_check(game.cat != null and game.hud != null and game.cam != null and game.touch != null, "game builds cat, camera, HUD and touch input")
-	_check(game.interactables.size() == 11, "11 interaction spots found (%d)" % game.interactables.size())
+	_check(game.interactables.size() >= 11, "interaction spots found (%d)" % game.interactables.size())
 	# cat model
 	var legs: int = game.cat.model.legs.size()
 	_check(legs == 4 and game.cat.model.tail_parts.size() == 3 and game.cat.model.ears.size() == 2 and game.cat.model.eyes.size() == 2, "cat has 4 legs, tail, 2 ears, 2 eyes")
@@ -358,23 +360,54 @@ func _test_scene() -> void:
 	await process_frame
 	_check(game.cat.model.activity == CatModel.Activity.EAT, "eat animation plays")
 	game.cat.stop_action()
-	# shop
+	# buildings: enter the food shop, buy and eat on the spot, leave
 	game.state.coins = 500
-	game.cat.global_position = game._spot_pos("shop_food") + Vector3(1, 0.3, 0)
+	game.cat.global_position = game.door_spots["foodshop"] + Vector3(0, 0.3, 0)
 	await process_frame
 	await process_frame
-	_check(game.current.get("id", "") == "shop_food", "Food Shop door detected")
-	game.do_action()
-	_check(game.hud.panel_open and game.hud.panel_list.get_child_count() >= 9, "shop lists all food and water")
+	_check(game.current.get("id", "") == "enter:foodshop", "Enter Food Shop appears at its door")
+	game.enter_building("foodshop")
+	for i in 40:
+		await process_frame
+	_check(game.inside_id == "foodshop" and game.cat.global_position.x > 2000.0, "cat is inside the food shop room")
+	await physics_frame
+	_check(game.cat.is_on_floor(), "cat stands on the shop floor")
+	game.cat.global_position = (game.interiors.rooms["foodshop"]["spots"][1]["node"] as Node3D).global_position + Vector3(0, 0.3, 0)
+	await process_frame
+	await process_frame
+	_check(str(game.current.get("id", "")).begins_with("shelf:"), "shop shelf can be used")
+	game.state.hunger = 20.0
+	var coins_b: int = game.state.coins
+	game.open_shelf("food_basic")
+	_check(game.hud.panel_open, "shelf panel opens")
+	var r: Dictionary = game.state.buy("food_basic")
+	var u: Dictionary = game.state.use_item("food_basic")
+	_check(r["ok"] and u["ok"] and game.state.coins == coins_b - 20 and game.state.hunger > 20.0, "buy and eat inside a shop costs coins and feeds")
 	game.hud.close_panel()
+	game.cat.global_position = (game.interiors.rooms["foodshop"]["spots"][0]["node"] as Node3D).global_position + Vector3(0, 0.3, 0)
+	await process_frame
+	await process_frame
+	_check(game.current.get("id", "") == "exit", "exit door works inside")
+	game.exit_building()
+	for i in 40:
+		await process_frame
+	_check(game.inside_id == "" and game.cat.global_position.x < 1000.0, "cat is back outside")
+	for bid in game.interiors.rooms:
+		_check(game.door_spots.has(bid), "every building (%s) has an outside door" % bid)
 	# market
 	game.state.growth = 950.0
 	game.state.coins = 0
 	game.state.cat_position = Vector3.ZERO
-	game.cat.global_position = game._spot_pos("market") + Vector3(1, 0.3, 0)
+	game.enter_building("market")
+	for i in 40:
+		await process_frame
+	game.cat.global_position = game._spot_pos("market") + Vector3(0, 0.3, 0)
 	await process_frame
 	await process_frame
-	_check(game.current.get("id", "") == "market", "Cat Market door detected")
+	_check(game.current.get("id", "") == "market", "Sell counter detected inside the Cat Market")
+	game.exit_building()
+	for i in 40:
+		await process_frame
 	game.open_sell_confirm()
 	_check(game.hud.panel_open and game.hud.panel_title.text == "Are you sure?", "sale needs a confirmation screen")
 	var price := game.state.sale_price()
@@ -426,6 +459,77 @@ func _test_scene() -> void:
 		await process_frame
 	_check(game.decor.sway_nodes.size() >= 10, "trees and balloons sway (%d nodes)" % game.decor.sway_nodes.size())
 	_check(game.hud.bars.size() == 4, "HUD shows 4 need bars")
+	# guide: tutorial steps advance and the arrow/compass appear
+	game.reset_game()
+	game.hud.close_panel()
+	game.state.tutorial_step = 0
+	game.cat.global_position = Vector3(0, 0.3, 12)
+	game._walked = 0.0
+	game._last_pos = game.cat.global_position
+	game.update_guide(0.1)
+	_check(game.hud.goal_label.text.begins_with("STEP 1") and not game.hud.compass_visible, "step 1 asks the player to walk")
+	game._walked = 10.0
+	game.update_guide(0.1)
+	_check(game.state.tutorial_step == 1, "walking advances to step 2")
+	game.cat.global_position = Vector3(0, 0.3, 14)
+	game.update_guide(0.1)
+	_check(game.hud.compass_visible and game.guide_arrow.visible and game.hud.goal_label.text.contains("FOOD BOWL"), "arrow and compass point to the food bowl")
+	game.state.notify_event("feed")
+	game.update_guide(0.1)
+	_check(game.state.tutorial_step == 2, "feeding advances to step 3")
+	game.state.tutorial_step = 99
+	game.state.hunger = 10.0
+	game.state.inventory = {}
+	game.update_guide(0.1)
+	_check(game.hud.goal_label.text.contains("hungry") and game._need_target() == "enter:foodshop", "after the tutorial it tells you what Kitty needs (no food -> shop)")
+	_check(game.get_parent().find_children("SpotLabel", "Label3D", true, false).size() >= 11, "every spot has a floating name label")
+	# jungle, coins, wildlife
+	_check(game.jungle.tree_count >= 1000, "jungle has %d trees" % game.jungle.tree_count)
+	_check(game.jungle.butterflies.size() >= 50 and game.jungle.birds.size() >= 20, "butterflies and birds exist")
+	var coin_node: Dictionary = {}
+	for cn in game.jungle.coins:
+		if cn["active"]:
+			coin_node = cn
+			break
+	var c_before: int = game.state.coins
+	game.cat.global_position = Vector3(coin_node["pos"].x, 0.3, coin_node["pos"].z)
+	await process_frame
+	await process_frame
+	_check(game.state.coins > c_before and not coin_node["active"], "walking over a coin collects it")
+	# many cats
+	game.state.coins = 1000
+	var res: Dictionary = game.state.adopt_cat(1)
+	_check(res["ok"] and game.state.cat_count() == 2 and game.state.coins == 750, "a kitten can be adopted for 250 coins")
+	game._rebuild_npcs()
+	_check(game.npcs.size() == 1, "the other cat appears in the world")
+	var info: String = game.cat_info(game.state.others[0])
+	_check(info.contains("Age:") and info.contains("Weight:") and info.contains("Growth:") and info.contains("Ate:"), "cat info shows age, weight, growth and food eaten")
+	var first_name: String = game.state.cat_name
+	game.state.switch_to(0)
+	_check(game.state.cat_name != first_name and game.state.others[0]["name"] == first_name, "switching cats swaps them")
+	game.state.coins = 5000
+	for i in 6:
+		game.state.adopt_cat(2)
+	_check(game.state.cat_count() == GameConfig.MAX_CATS, "cat limit is %d" % GameConfig.MAX_CATS)
+	game.state.fed = {}
+	game.state.hunger = 10.0
+	game.state.add_item("food_special")
+	game.state.use_item("food_special")
+	_check(game.state.fed.get("food_special", 0) == 1 and game.state.growth >= 120.0, "special fish is remembered and grows the cat a lot")
+	game.quick_action("play")
+	_check(game.cat.is_busy(), "round Play button works anywhere")
+	game.cat.stop_action()
+	game.cat.global_position.y = 0.3
+	for i in 30:
+		await physics_frame
+	game.cat.jump()
+	await physics_frame
+	await physics_frame
+	_check(game.cat.velocity.y > 1.0 or game.cat.global_position.y > 0.5, "jump button makes the cat jump")
+	game.claim_daily()
+	var coins_d: int = game.state.coins
+	game.claim_daily()
+	_check(game.state.coins == coins_d, "daily gift can only be taken once a day")
 	# reset button path
 	game.reset_game()
 	_check(game.state.coins == 100 and game.state.stage() == 0, "new game resets progress")

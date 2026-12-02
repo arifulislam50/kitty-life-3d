@@ -10,6 +10,15 @@ Raise a baby cat into an adult, keep it fed, watered, rested and happy, earn coi
 - Top-left: Hunger, Thirst, Energy, Happy bars. Top-right: coins, **Bag**, **Tasks** (daily missions), **Menu** (save / new game).
 - On a computer: WASD or arrow keys (Shift = run), left mouse drag = walk, right mouse drag = camera, wheel = zoom.
 
+## Version 2 additions
+- Big 600 x 600 m world: a jungle of ~1300 colourful trees, bushes, flowers, mushrooms and rocks, birds and butterflies, gold coins (+5) and blue gems (+25) to collect by walking over them.
+- Every building can be entered (home, Food Shop, Fish House, Chicken Diner, Water Cafe, Pet Shop, Cat Market, 4 neighbour houses). Food is bought on the shelves inside with coins and eaten right there ("Buy & eat") or kept in the Bag.
+- Food is what makes the cat grow (Basic +12 ... Special Fish +120). Cats get hungry quickly; they do not grow when starving.
+- Many cats (up to 6): adopt kittens at the Pet Shop (250 coins). The **Cats** screen shows each cat's age, weight, length, growth %, what it ate and what is needed for the next stage.
+- Guide: first-launch How to play, a step-by-step tutorial with a yellow arrow and compass, minimap, name labels near places.
+- HUD in the style of mobile pet games: level + growth bar, coins, round Feed / Water / Play / Sleep / Bath buttons, Jump button, Daily Gift, Main Quest box.
+- Camera zoom from 1.3 m to 60 m (pinch, or the + / - buttons).
+
 ## What is in the game
 | Area | Details |
 |---|---|

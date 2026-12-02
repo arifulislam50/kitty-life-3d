@@ -4,7 +4,7 @@ class_name GameConfig
 extends RefCounted
 
 const GAME_NAME := "Kitty Life 3D"
-const WORLD_HALF_SIZE := 110.0          # the world is 220 x 220 metres
+const WORLD_HALF_SIZE := 300.0          # the world is 600 x 600 metres (town in the middle, jungle all around)
 const TARGET_FPS := 30
 
 # Colours (cartoon palette). Keeping them in one place keeps the look consistent.
@@ -31,3 +31,7 @@ const COAT_COLORS := [
 const COAT_NAMES := ["Ginger", "Grey", "Snow", "Midnight", "Cream", "Cocoa"]
 const DAY_LENGTH_SECONDS := 300.0
 const SAVE_PATH := "user://kitty_life_save.json"
+const MAX_CATS := 6
+const ADOPT_PRICE := 250
+const CAT_NAMES := ["Mimi", "Luna", "Coco", "Tiger", "Bella", "Oreo", "Simba", "Nala", "Pixel", "Mango", "Snowy", "Peanut"]
+const DAY_SECONDS_FOR_AGE := 300.0     # one cat "day" = 5 real minutes

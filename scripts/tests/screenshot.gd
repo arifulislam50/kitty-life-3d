@@ -19,49 +19,41 @@ func _process(_delta: float) -> bool:
 	frame += 1
 	game = root.get_node("Main/Game")
 	if frame == 5:
-		game.state.growth = 950.0
-		game.state.coins = 500
-		game.state.collar = "collar_red"
-		game._sync_cat_look()
-		game.cat.global_position = Vector3(-3, 0.3, 6)
-		game.cam.yaw = PI + 0.7
-		game.cam.pitch = -0.2
-		game.cam.distance = 3.5
-	if frame == 40:
-		_shot("cat_adult")
-	if frame == 41:
-		game.cat.global_position = Vector3(-4.2, 0.3, 4.5)
-		game.cam.distance = 8.0
-		game.cam.yaw = PI
-		game.cam.pitch = -0.5
-	if frame == 80:
-		_shot("bowls")
-		game.open_shop("Food Shop", ["food", "water"])
-	if frame == 85:
-		_shot("shop")
 		game.hud.close_panel()
-		game.decor.time_of_day = 0.78
-	if frame == 90:
-		_shot("sunset")
-		game.cat.global_position = Vector3(30, 0.3, 14)
-		game.decor.time_of_day = 0.5
+		game.state.coins = 750
+		game.cat.global_position = Vector3(0, 0.3, 8)
 		game.cam.yaw = PI + 0.5
-	if frame == 125:
-		_shot("playground")
-		game.start_ball_game()
-		game.overlay.get_child(0).step(2.0)
-		game.overlay.get_child(0).step(2.0)
-	if frame == 130:
-		_shot("ball")
-		game._close_overlay()
-		game.start_fishing()
-		game.overlay.get_child(0).press()
-	if frame == 135:
-		_shot("fishing")
-		game._close_overlay()
-		game.open_missions()
-	if frame == 138:
-		_shot("missions")
+		game.cam.pitch = -0.3
+		game.cam.distance = 4.0
+	if frame == 40:
+		_shot("home")
+	if frame == 41:
+		game.cat.global_position = Vector3(110, 0.3, -120)
+		game.cam.yaw = 0.8
+		game.cam.pitch = -0.35
+		game.cam.distance = 9.0
+	if frame == 80:
+		_shot("jungle")
+	if frame == 81:
+		game.cam.pitch = -1.3
+		game.cam.distance = 50.0
+	if frame == 110:
+		_shot("zoom_far")
+	if frame == 111:
+		game.cam.distance = 5.0
+		game.cam.pitch = -0.4
+		game.cat.global_position = game.door_spots["foodshop"] + Vector3(0, 0.3, 0)
+		game.cam.yaw = PI / 2.0
+	if frame == 140:
+		_shot("shop_door")
+		game.enter_building("foodshop")
+	if frame == 200:
+		_shot("inside_shop")
+		game.state.growth = 500.0
+		game.state.adopt_cat(2)
+		game.open_cats()
+	if frame == 205:
+		_shot("cats_panel")
 		return true
 	return false
 

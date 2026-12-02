@@ -35,8 +35,8 @@ func build(coat: Color) -> void:
 	torso.position = Vector3(0, 0.55, 0)
 	rig.add_child(torso)
 	var body := _mesh(torso, CapsuleMesh.new(), "Body", Vector3.ZERO, coat)
-	(body.mesh as CapsuleMesh).radius = 0.3
-	(body.mesh as CapsuleMesh).height = 1.15
+	(body.mesh as CapsuleMesh).radius = 0.36
+	(body.mesh as CapsuleMesh).height = 1.0
 	body.rotation_degrees.x = 90.0
 	# belly / chest patch
 	var chest := _mesh(torso, SphereMesh.new(), "Chest", Vector3(0, -0.08, 0.3), light)
@@ -50,22 +50,22 @@ func build(coat: Color) -> void:
 
 	head = Node3D.new()
 	head.name = "Head"
-	head.position = Vector3(0, 0.3, 0.58)
+	head.position = Vector3(0, 0.34, 0.52)
 	torso.add_child(head)
 	var skull := _mesh(head, SphereMesh.new(), "Skull", Vector3.ZERO, coat)
-	(skull.mesh as SphereMesh).radius = 0.34
-	(skull.mesh as SphereMesh).height = 0.68
-	skull.scale = Vector3(1.1, 0.95, 1.0)
+	(skull.mesh as SphereMesh).radius = 0.46
+	(skull.mesh as SphereMesh).height = 0.92
+	skull.scale = Vector3(1.12, 0.92, 1.0)
 	for sx in [-1.0, 1.0]:
 		var ear := Node3D.new()
 		ear.name = "Ear"
-		ear.position = Vector3(0.2 * sx, 0.28, -0.02)
+		ear.position = Vector3(0.27 * sx, 0.34, -0.04)
 		ear.rotation_degrees.z = -18.0 * sx
 		head.add_child(ear)
 		var cone := _mesh(ear, CylinderMesh.new(), "EarOuter", Vector3(0, 0.1, 0), coat)
 		(cone.mesh as CylinderMesh).top_radius = 0.0
-		(cone.mesh as CylinderMesh).bottom_radius = 0.13
-		(cone.mesh as CylinderMesh).height = 0.28
+		(cone.mesh as CylinderMesh).bottom_radius = 0.17
+		(cone.mesh as CylinderMesh).height = 0.34
 		(cone.mesh as CylinderMesh).radial_segments = 6
 		var inner := _mesh(ear, CylinderMesh.new(), "EarInner", Vector3(0, 0.09, 0.05), Color(1.0, 0.65, 0.75))
 		(inner.mesh as CylinderMesh).top_radius = 0.0
@@ -76,38 +76,45 @@ func build(coat: Color) -> void:
 		# eyes: white + big pupil
 		var eye := Node3D.new()
 		eye.name = "Eye"
-		eye.position = Vector3(0.14 * sx, 0.06, 0.29)
+		eye.position = Vector3(0.19 * sx, 0.06, 0.38)
 		head.add_child(eye)
 		var white := _mesh(eye, SphereMesh.new(), "EyeWhite", Vector3.ZERO, Color(1, 1, 1))
-		(white.mesh as SphereMesh).radius = 0.085
-		(white.mesh as SphereMesh).height = 0.17
-		var pupil := _mesh(eye, SphereMesh.new(), "Pupil", Vector3(0, 0, 0.05), Color(0.1, 0.45, 0.25))
-		(pupil.mesh as SphereMesh).radius = 0.055
-		(pupil.mesh as SphereMesh).height = 0.11
-		var shine := _mesh(eye, SphereMesh.new(), "Shine", Vector3(0.02, 0.025, 0.09), Color(1, 1, 1))
-		(shine.mesh as SphereMesh).radius = 0.018
-		(shine.mesh as SphereMesh).height = 0.036
+		(white.mesh as SphereMesh).radius = 0.135
+		(white.mesh as SphereMesh).height = 0.27
+		var pupil := _mesh(eye, SphereMesh.new(), "Pupil", Vector3(0, 0, 0.06), Color(0.15, 0.55, 1.0))
+		(pupil.mesh as SphereMesh).radius = 0.1
+		(pupil.mesh as SphereMesh).height = 0.2
+		var dark_pupil := _mesh(eye, SphereMesh.new(), "DarkPupil", Vector3(0, 0, 0.11), Color(0.05, 0.05, 0.1))
+		(dark_pupil.mesh as SphereMesh).radius = 0.055
+		(dark_pupil.mesh as SphereMesh).height = 0.11
+		var shine := _mesh(eye, SphereMesh.new(), "Shine", Vector3(0.035, 0.04, 0.14), Color(1, 1, 1))
+		(shine.mesh as SphereMesh).radius = 0.03
+		(shine.mesh as SphereMesh).height = 0.06
 		eyes.append(eye)
 		# whiskers
 		for k in 2:
-			var w := _mesh(head, BoxMesh.new(), "Whisker", Vector3(0.28 * sx, -0.06 - k * 0.04, 0.27), Color(1, 1, 1))
+			var w := _mesh(head, BoxMesh.new(), "Whisker", Vector3(0.36 * sx, -0.1 - k * 0.05, 0.36), Color(1, 1, 1))
 			(w.mesh as BoxMesh).size = Vector3(0.28, 0.01, 0.01)
 			w.rotation_degrees.z = (6.0 - k * 10.0) * sx
-	var nose := _mesh(head, SphereMesh.new(), "Nose", Vector3(0, -0.04, 0.34), Color(1.0, 0.45, 0.6))
+	var nose := _mesh(head, SphereMesh.new(), "Nose", Vector3(0, -0.06, 0.45), Color(1.0, 0.4, 0.55))
 	(nose.mesh as SphereMesh).radius = 0.045
 	(nose.mesh as SphereMesh).height = 0.09
-	var muzzle := _mesh(head, SphereMesh.new(), "Muzzle", Vector3(0, -0.09, 0.28), light)
-	(muzzle.mesh as SphereMesh).radius = 0.12
-	(muzzle.mesh as SphereMesh).height = 0.24
+	var muzzle := _mesh(head, SphereMesh.new(), "Muzzle", Vector3(0, -0.13, 0.36), light)
+	(muzzle.mesh as SphereMesh).radius = 0.16
+	(muzzle.mesh as SphereMesh).height = 0.32
 	# collar (hidden until the player buys one)
-	collar_node = _mesh(torso, TorusMesh.new(), "Collar", Vector3(0, 0.3, 0.5), Color(0.9, 0.2, 0.25))
-	(collar_node.mesh as TorusMesh).inner_radius = 0.28
-	(collar_node.mesh as TorusMesh).outer_radius = 0.37
+	collar_node = _mesh(torso, TorusMesh.new(), "Collar", Vector3(0, 0.22, 0.46), Color(0.9, 0.2, 0.25))
+	(collar_node.mesh as TorusMesh).inner_radius = 0.33
+	(collar_node.mesh as TorusMesh).outer_radius = 0.43
 	collar_node.rotation_degrees.x = 70.0
+	var tag := _mesh(collar_node, SphereMesh.new(), "Tag", Vector3(0, 0.0, 0.0), Color(1.0, 0.82, 0.2))
+	(tag.mesh as SphereMesh).radius = 0.07
+	(tag.mesh as SphereMesh).height = 0.14
+	tag.position = Vector3(0.0, 0.38, 0.0)
 	collar_node.visible = false
 
 	# legs: pivot at the hip so rotating swings the whole leg
-	var leg_pos := [Vector3(-0.2, 0.32, 0.38), Vector3(0.2, 0.32, 0.38), Vector3(-0.2, 0.32, -0.38), Vector3(0.2, 0.32, -0.38)]
+	var leg_pos := [Vector3(-0.22, 0.32, 0.3), Vector3(0.22, 0.32, 0.3), Vector3(-0.22, 0.32, -0.3), Vector3(0.22, 0.32, -0.3)]
 	for i in 4:
 		var pivot := Node3D.new()
 		pivot.name = "Leg%d" % i
@@ -115,16 +122,16 @@ func build(coat: Color) -> void:
 		pivot.position.y = 0.32
 		rig.add_child(pivot)
 		var leg := _mesh(pivot, CapsuleMesh.new(), "Leg", Vector3(0, -0.14, 0), coat)
-		(leg.mesh as CapsuleMesh).radius = 0.085
+		(leg.mesh as CapsuleMesh).radius = 0.11
 		(leg.mesh as CapsuleMesh).height = 0.36
 		var paw := _mesh(pivot, SphereMesh.new(), "Paw", Vector3(0, -0.3, 0.03), light)
-		(paw.mesh as SphereMesh).radius = 0.1
-		(paw.mesh as SphereMesh).height = 0.2
+		(paw.mesh as SphereMesh).radius = 0.125
+		(paw.mesh as SphereMesh).height = 0.25
 		legs.append(pivot)
 
 	# tail: three bending segments
 	var parent: Node3D = torso
-	var seg_pos := Vector3(0, 0.12, -0.62)
+	var seg_pos := Vector3(0, 0.12, -0.5)
 	for i in 3:
 		var seg := Node3D.new()
 		seg.name = "Tail%d" % i
@@ -216,13 +223,13 @@ func animate(delta: float) -> void:
 	# head: dips to eat/drink, droops when asleep, looks around a little when idle
 	var head_pitch := 0.0
 	var head_yaw := 0.0
-	var head_y := 0.3
+	var head_y := 0.34
 	if eating:
 		head_pitch = 0.75 + sin(_t * 9.0) * 0.12
-		head_y = 0.12
+		head_y = 0.14
 	elif sleeping:
 		head_pitch = 0.55
-		head_y = 0.15
+		head_y = 0.17
 	elif activity == Activity.IDLE:
 		head_yaw = sin(_t * 0.7) * 0.35
 	head.rotation.x = lerpf(head.rotation.x, head_pitch, clampf(delta * 10.0, 0.0, 1.0))

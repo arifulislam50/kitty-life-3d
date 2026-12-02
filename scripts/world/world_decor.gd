@@ -54,8 +54,8 @@ func _grass_patches() -> void:
 	var colors := [Color(0.55, 0.95, 0.35), Color(0.25, 0.75, 0.3), Color(0.7, 0.98, 0.45)]
 	for c in colors:
 		var tf: Array = []
-		for i in 45:
-			var p := Vector3(_rng.randf_range(-105, 105), 0.012, _rng.randf_range(-105, 105))
+		for i in 140:
+			var p := Vector3(_rng.randf_range(-285, 285), 0.012, _rng.randf_range(-285, 285))
 			if _on_road_or_house(p):
 				continue
 			var s := _rng.randf_range(3.0, 9.0)
@@ -95,8 +95,8 @@ func _meadow_flowers() -> void:
 	var stems: Array = []
 	for c in [Color(1, 0.3, 0.45), Color(1, 0.9, 0.2), Color(0.55, 0.45, 1), Color(1, 0.55, 0.15), Color(0.3, 0.8, 1), Color(1, 1, 1)]:
 		var tf: Array = []
-		for i in 70:
-			var p := Vector3(_rng.randf_range(-105, 105), 0.45, _rng.randf_range(-105, 105))
+		for i in 20:
+			var p := Vector3(_rng.randf_range(-285, 285), 0.45, _rng.randf_range(-285, 285))
 			if _on_road_or_house(p) or p.distance_to(Vector3(55, 0, -35)) < 32.0:
 				continue
 			tf.append(Transform3D(Basis(), p))

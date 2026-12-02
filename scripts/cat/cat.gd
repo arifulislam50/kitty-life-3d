@@ -16,6 +16,7 @@ var _now := 0.0
 var is_running := false
 var is_moving := false
 var is_sleeping := false
+var _jump_pending := false
 
 
 func setup(coat: Color) -> void:
@@ -74,7 +75,10 @@ func _physics_process(delta: float) -> void:
 	var horizontal := Vector3(velocity.x, 0, velocity.z).lerp(target, clampf(delta * 10.0, 0.0, 1.0))
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
-	if is_on_floor():
+	if _jump_pending:
+		velocity.y = 7.5
+		_jump_pending = false
+	elif is_on_floor():
 		velocity.y = -0.5
 	else:
 		velocity.y -= GRAVITY * delta
@@ -107,3 +111,8 @@ func rebuild(coat: Color) -> void:
 	model.name = "Model"
 	add_child(model)
 	model.build(coat)
+
+
+func jump() -> void:
+	if is_on_floor() and not is_busy():
+		_jump_pending = true
